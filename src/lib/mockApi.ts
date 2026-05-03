@@ -5,7 +5,7 @@ export async function checkEmailUnique(email: string): Promise<boolean> {
   return !TAKEN_EMAILS.includes(email)
 }
 
-export async function submitApplication(data: unknown): Promise<void> {
+export async function submitApplication(_data: unknown): Promise<void> {
   await new Promise(r => setTimeout(r, 800))
   if (Math.random() < 0.3) {
     throw new Error('Server error — please try again')
