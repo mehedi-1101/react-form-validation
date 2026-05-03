@@ -112,7 +112,7 @@ export default function StepPersonalInfo({ onNext }: Props) {
           id="phone"
           type="tel"
           autoComplete="tel"
-          placeholder="+1 234 567 8900"
+          placeholder="+880 1712 345678"
           aria-invalid={!!errors.phone}
           aria-describedby={errors.phone ? 'phone-error' : undefined}
           className={inputClass}

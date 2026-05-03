@@ -1,8 +1,34 @@
-import type { FormValues } from '../types'
+import type { FormValues, JobEntry } from '../types'
 
 interface Props {
   data: FormValues
   onReset: () => void
+}
+
+function formatDate(d: string): string {
+  if (!d) return ''
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+}
+
+function JobCard({ job }: { job: JobEntry }) {
+  const dateRange = job.currentlyWorking
+    ? `${formatDate(job.startDate)} — Present`
+    : `${formatDate(job.startDate)} — ${formatDate(job.endDate ?? '')}`
+
+  return (
+    <div className="rounded-xl border border-gray-200 p-4">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-gray-900">{job.role}</p>
+          <p className="text-sm text-gray-500">{job.organisation}</p>
+        </div>
+        <span className="shrink-0 text-xs text-gray-400">{dateRange}</span>
+      </div>
+      {job.description && (
+        <p className="mt-2 text-sm text-gray-500">{job.description}</p>
+      )}
+    </div>
+  )
 }
 
 export default function SuccessScreen({ data, onReset }: Props) {
@@ -25,34 +51,52 @@ export default function SuccessScreen({ data, onReset }: Props) {
         </p>
       </div>
 
-      <dl className="w-full grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-gray-200 bg-gray-50 p-4 text-left">
-        <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Name</dt>
-          <dd className="mt-0.5 text-sm text-gray-900">{data.firstName} {data.lastName}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Email</dt>
-          <dd className="mt-0.5 text-sm text-gray-900">{data.email}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Phone</dt>
-          <dd className="mt-0.5 text-sm text-gray-900">{data.phone}</dd>
-        </div>
-        {data.linkedin && (
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">LinkedIn</dt>
-            <dd className="mt-0.5 text-sm text-gray-900 break-all">{data.linkedin}</dd>
-          </div>
-        )}
-        <div className="col-span-2">
-          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Experience</dt>
-          <dd className="mt-0.5 text-sm text-gray-900">
-            {data.hasExperience && data.jobs?.length
-              ? `${data.jobs.length} job${data.jobs.length > 1 ? 's' : ''} listed`
-              : 'No prior work experience'}
-          </dd>
-        </div>
-      </dl>
+      <div className="w-full text-left flex flex-col gap-5">
+        <section className="flex flex-col gap-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Personal Information
+          </h3>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-gray-200 bg-gray-50 p-4">
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">First name</dt>
+              <dd className="mt-0.5 text-sm text-gray-900">{data.firstName}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Last name</dt>
+              <dd className="mt-0.5 text-sm text-gray-900">{data.lastName}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Email</dt>
+              <dd className="mt-0.5 text-sm text-gray-900">{data.email}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Phone</dt>
+              <dd className="mt-0.5 text-sm text-gray-900">{data.phone}</dd>
+            </div>
+            {data.linkedin && (
+              <div className="col-span-2">
+                <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">LinkedIn</dt>
+                <dd className="mt-0.5 text-sm text-gray-900 break-all">{data.linkedin}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Work Experience
+          </h3>
+          {data.hasExperience && data.jobs?.length ? (
+            <div className="flex flex-col gap-3">
+              {data.jobs.map((job, i) => (
+                <JobCard key={i} job={job} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm italic text-gray-400">No prior work experience</p>
+          )}
+        </section>
+      </div>
 
       <button
         type="button"
