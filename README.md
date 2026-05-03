@@ -4,7 +4,7 @@ A three-step job application form built with React, TypeScript, React Hook Form,
 
 ## Live demo
 
-_Deploy link — add after Vercel deployment_
+https://react-form-validation-six-pi.vercel.app
 
 ## Running locally
 
