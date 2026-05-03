@@ -22,17 +22,35 @@ export default function StepExperience({ onNext, onBack }: Props) {
     register,
     trigger,
     control,
+    setFocus,
+    getFieldState,
   } = useFormContext<FormValues>()
 
   const { fields, append, remove } = useFieldArray({ control, name: 'jobs' })
   const hasExperience = useWatch({ control, name: 'hasExperience' })
   const [emptyJobsError, setEmptyJobsError] = useState<string | null>(null)
 
+  type JobPath = `jobs.${number}.${'organisation' | 'role' | 'startDate' | 'endDate' | 'description'}`
+  const jobFieldNames = ['organisation', 'role', 'startDate', 'endDate', 'description'] as const
+
   const handleNext = async () => {
     const valid = await trigger(
       hasExperience ? ['hasExperience', 'jobs'] : ['hasExperience']
     )
-    if (!valid) return
+    if (!valid) {
+      if (hasExperience) {
+        outer: for (let i = 0; i < fields.length; i++) {
+          for (const fname of jobFieldNames) {
+            const path = `jobs.${i}.${fname}` as JobPath
+            if (getFieldState(path).error) {
+              setFocus(path)
+              break outer
+            }
+          }
+        }
+      }
+      return
+    }
 
     if (hasExperience && fields.length === 0) {
       setEmptyJobsError('Add at least one job entry')

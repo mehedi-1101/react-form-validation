@@ -22,6 +22,8 @@ export default function StepPersonalInfo({ onNext }: Props) {
     trigger,
     setError,
     clearErrors,
+    setFocus,
+    getFieldState,
     formState: { errors },
   } = useFormContext<FormValues>()
 
@@ -29,7 +31,17 @@ export default function StepPersonalInfo({ onNext }: Props) {
 
   const handleNext = async () => {
     const valid = await trigger(['firstName', 'lastName', 'email', 'phone', 'linkedin'])
-    if (valid && status !== 'checking') onNext()
+    if (!valid) {
+      const fields = ['firstName', 'lastName', 'email', 'phone', 'linkedin'] as const
+      for (const field of fields) {
+        if (getFieldState(field).error) {
+          setFocus(field)
+          break
+        }
+      }
+      return
+    }
+    if (status !== 'checking') onNext()
   }
 
   return (
