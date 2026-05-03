@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { UseFormSetError, UseFormClearErrors } from 'react-hook-form'
+import type { UseFormSetError, UseFormClearErrors } from 'react-hook-form'
 import { checkEmailUnique } from '../lib/mockApi'
 import type { FormValues } from '../types'
 
